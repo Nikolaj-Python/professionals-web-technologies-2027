@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Открой Оренбуржье</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" id="logo">
+        <img src="img/logo.png" alt="Открой Оренбуржье">
+      </a>
+
+      <!-- Бургер на чистом CSS -->
+      <input type="checkbox" id="burger-toggle" class="burger-toggle">
+      <label for="burger-toggle" class="burger" aria-label="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </label>
+
+      <nav class="main-nav" id="main-nav">
+        <ul class="main-nav__list">
+          <li><a href="login.html" id="nav-login">Войти</a></li>
+          <li><a href="register.html" id="nav-register">Регистрация</a></li>
+          <li><a href="profile.html" id="nav-profile">Личный кабинет</a></li>
+          <li><a href="#popular-section" id="nav-catalog">Популярные достопримечательности</a></li>
+          <li><a href="#search-section" id="go-to-search">Поиск достопримечательностей</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Быстрый поиск -->
+    <section class="search" id="search-section">
+      <div class="container">
+        <h2 class="section-title">Быстрый поиск</h2>
+        <form class="search-form" action="#" method="get">
+          <input 
+            type="search" 
+            id="search-input" 
+            name="q" 
+            placeholder="Памятники архитектуры, Природные объекты, Музеи..."
+            list="search-hints"
+          >
+          <datalist id="search-hints">
+            <option value="Памятники архитектуры">
+            <option value="Природные объекты">
+            <option value="Музеи">
+            <option value="Исторические места">
+          </datalist>
+          <button type="submit" id="search-button">Найти</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Преимущества -->
+    <section class="advantages" id="advantages-section">
+      <div class="container">
+        <h2 class="section-title">Преимущества платформы</h2>
+        <ul class="advantages__list">
+          <li class="advantages__item">
+            <img src="img/icon-upload.svg" alt="" width="48" height="48">
+            <h3>Удобная загрузка фотографий</h3>
+            <p>Добавляйте свои снимки достопримечательностей в пару кликов</p>
+          </li>
+          <li class="advantages__item">
+            <img src="img/icon-map.svg" alt="" width="48" height="48">
+            <h3>Точные координаты на карте</h3>
+            <p>Легко найти любое место с помощью интерактивной карты</p>
+          </li>
+          <li class="advantages__item">
+            <img src="img/icon-people.svg" alt="" width="48" height="48">
+            <h3>Подробные описания от местных жителей</h3>
+            <p>Настоящие истории и советы от тех, кто живёт рядом</p>
+          </li>
+          <li class="advantages__item">
+            <img src="img/icon-star.svg" alt="" width="48" height="48">
+            <h3>Актуальная информация и отзывы</h3>
+            <p>Свежие данные и оценки путешественников</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Популярные достопримечательности -->
+    <section class="popular" id="popular-section">
+      <div class="container">
+        <h2 class="section-title">Популярные достопримечательности</h2>
+        <div class="popular__grid">
+          <!-- Карточка 1 -->
+          <article class="landmark-card">
+            <img src="img/landmark-1.jpg" alt="Гора Верблюд" class="landmark-card__img">
+            <div class="landmark-card__body">
+              <h3 class="landmark-card__title">Гора Верблюд</h3>
+              <p class="landmark-card__category">Природный объект</p>
+              <p class="landmark-card__author">Автор: Иван Петров</p>
+              <div class="landmark-card__rating">
+                <span class="stars">★★★★☆</span>
+                <span class="count">128 оценок</span>
+              </div>
+              <a href="landmark.html" class="btn">Подробнее</a>
+            </div>
+          </article>
+
+          <!-- Карточка 2 -->
+          <article class="landmark-card">
+            <img src="img/landmark-2.jpg" alt="Караван-сарай" class="landmark-card__img">
+            <div class="landmark-card__body">
+              <h3 class="landmark-card__title">Караван-сарай</h3>
+              <p class="landmark-card__category">Памятник архитектуры</p>
+              <p class="landmark-card__author">Автор: Мария Сидорова</p>
+              <div class="landmark-card__rating">
+                <span class="stars">★★★★★</span>
+                <span class="count">256 оценок</span>
+              </div>
+              <a href="landmark.html" class="btn">Подробнее</a>
+            </div>
+          </article>
+
+          <!-- Карточка 3 -->
+          <article class="landmark-card">
+            <img src="img/landmark-3.jpg" alt="Музей истории Оренбурга" class="landmark-card__img">
+            <div class="landmark-card__body">
+              <h3 class="landmark-card__title">Музей истории Оренбурга</h3>
+              <p class="landmark-card__category">Музей</p>
+              <p class="landmark-card__author">Автор: Алексей Козлов</p>
+              <div class="landmark-card__rating">
+                <span class="stars">★★★★☆</span>
+                <span class="count">94 оценки</span>
+              </div>
+              <a href="landmark.html" class="btn">Подробнее</a>
+            </div>
+          </article>
+
+          <!-- Карточка 4 -->
+          <article class="landmark-card">
+            <img src="img/landmark-4.jpg" alt="Соль-Илецк" class="landmark-card__img">
+            <div class="landmark-card__body">
+              <h3 class="landmark-card__title">Озеро Развал</h3>
+              <p class="landmark-card__category">Природный объект</p>
+              <p class="landmark-card__author">Автор: Елена Морозова</p>
+              <div class="landmark-card__rating">
+                <span class="stars">★★★★★</span>
+                <span class="count">312 оценок</span>
+              </div>
+              <a href="landmark.html" class="btn">Подробнее</a>
+            </div>
+          </article>
+
+          <!-- Карточка 5 -->
+          <article class="landmark-card">
+            <img src="img/landmark-5.jpg" alt="Бузулукский бор" class="landmark-card__img">
+            <div class="landmark-card__body">
+              <h3 class="landmark-card__title">Бузулукский бор</h3>
+              <p class="landmark-card__category">Природный объект</p>
+              <p class="landmark-card__author">Автор: Дмитрий Волков</p>
+              <div class="landmark-card__rating">
+                <span class="stars">★★★★☆</span>
+                <span class="count">187 оценок</span>
+              </div>
+              <a href="landmark.html" class="btn">Подробнее</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайдер «Красоты Оренбуржья» (чистый CSS) -->
+    <section class="slider" id="slider-section">
+      <div class="container">
+        <h2 class="section-title">Красоты Оренбуржья</h2>
+
+        <div class="slider-wrapper">
+          <!-- Радиокнопки должны стоять ПЕРЕД слайдами -->
+          <input type="radio" name="slider" id="slide-1" checked>
+          <input type="radio" name="slider" id="slide-2">
+          <input type="radio" name="slider" id="slide-3">
+          <input type="radio" name="slider" id="slide-4">
+
+          <div class="slides">
+            <div class="slide">
+              <img src="img/slide-1.jpg" alt="Гора Верблюд">
+              <div class="slide__content">
+                <h3>Гора Верблюд</h3>
+                <p>Уникальная природная скала, напоминающая лежащего верблюда. Одно из самых фотогеничных мест области.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="img/slide-2.jpg" alt="Караван-сарай">
+              <div class="slide__content">
+                <h3>Караван-сарай</h3>
+                <p>Исторический комплекс XIX века — символ Оренбурга и памятник архитектуры федерального значения.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="img/slide-3.jpg" alt="Озеро Развал">
+              <div class="slide__content">
+                <h3>Озеро Развал</h3>
+                <p>Солёное озеро с уникальным составом воды. Летом температура воды достигает +35 °C.</p>
+              </div>
+            </div>
+            <div class="slide">
+              <img src="img/slide-4.jpg" alt="Бузулукский бор">
+              <div class="slide__content">
+                <h3>Бузулукский бор</h3>
+                <p>Один из крупнейших островных боров в мире. Национальный парк с богатейшей природой.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Стрелки -->
+          <label for="slide-4" class="slider-btn prev">‹</label>
+          <label for="slide-2" class="slider-btn next">›</label>
+
+          <!-- Индикаторы -->
+          <div class="slider-indicators" id="slider-indicators">
+            <label for="slide-1"></label>
+            <label for="slide-2"></label>
+            <label for="slide-3"></label>
+            <label for="slide-4"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Партнёры -->
+    <section class="partners" id="partners-section">
+      <div class="container">
+        <h2 class="section-title">Наши партнёры</h2>
+        <div class="partners__list">
+          <img src="img/partner-1.png" alt="Партнёр 1">
+          <img src="img/partner-2.png" alt="Партнёр 2">
+          <img src="img/partner-3.png" alt="Партнёр 3">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__contacts">
+        <p>
+          Телефон: 
+          <a href="tel:+78007654321">8-800-765-43-21</a>
+        </p>
+        <p>
+          E-mail: 
+          <a href="mailto:info@orenlandmarks.ru">info@orenlandmarks.ru</a>
+        </p>
+      </div>
+
+      <nav class="footer__nav">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="login.html">Вход</a></li>
+          <li><a href="register.html">Регистрация</a></li>
+          <li><a href="profile.html">Личный кабинет</a></li>
+          <li><a href="landmark.html">Страница достопримечательности</a></li>
+          <li><a href="admin.html">Административная панель</a></li>
+          <li><a href="index_dark.html">Главная — тёмная тема</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

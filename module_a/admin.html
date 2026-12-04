@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — Открой Оренбуржье</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" id="logo"><img src="img/logo.png" alt="Открой Оренбуржье"></a>
+      <nav class="main-nav" id="main-nav">
+        <ul class="main-nav__list">
+          <li><a href="index.html">На сайт</a></li>
+          <li><a href="#" class="btn" style="padding:0.4em 1em">Выйти</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2rem 1rem 4rem">
+    <h1 class="section-title" style="text-align:left">Административная панель</h1>
+
+    <!-- Форма добавления -->
+    <section id="admin-add-form" style="background:var(--color-surface);padding:1.75rem;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:2.5rem;max-width:600px">
+      <h2>Добавить достопримечательность</h2>
+      <form action="#" method="post" style="display:grid;gap:1rem;margin-top:1rem">
+        <div>
+          <label for="admin-title">Название *</label>
+          <input type="text" id="admin-title" name="title" required style="width:100%;padding:0.6rem;border:1px solid var(--color-border);border-radius:8px">
+        </div>
+        <div>
+          <label for="admin-category">Категория *</label>
+          <select id="admin-category" name="category" required style="width:100%;padding:0.6rem;border:1px solid var(--color-border);border-radius:8px">
+            <option value="">Выберите...</option>
+            <option>Памятник архитектуры</option>
+            <option>Природный объект</option>
+            <option>Музей</option>
+            <option>Историческое место</option>
+            <option>Религиозное сооружение</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div>
+          <label for="admin-cover">Обложка *</label>
+          <input type="file" id="admin-cover" name="cover" accept="image/*" required>
+        </div>
+        <div>
+          <label for="admin-author">Автор</label>
+          <input type="text" id="admin-author" name="author" style="width:100%;padding:0.6rem;border:1px solid var(--color-border);border-radius:8px">
+        </div>
+        <div>
+          <label for="admin-desc">Описание *</label>
+          <textarea id="admin-desc" name="description" rows="4" required style="width:100%;padding:0.6rem;border:1px solid var(--color-border);border-radius:8px"></textarea>
+        </div>
+        <div>
+          <label for="admin-extra">Дополнительные изображения</label>
+          <input type="file" id="admin-extra" name="extra[]" accept="image/*" multiple>
+        </div>
+        <button type="submit" class="btn">Добавить достопримечательность</button>
+      </form>
+    </section>
+
+    <!-- Список (минимум 3 карточки) -->
+    <section id="admin-landmarks-list">
+      <h2 class="section-title" style="text-align:left">Список достопримечательностей</h2>
+      <div class="popular__grid">
+        <article class="landmark-card">
+          <div class="landmark-card__body">
+            <h3 class="landmark-card__title">Гора Верблюд</h3>
+            <p class="landmark-card__category">Статус: одобрена</p>
+            <p class="landmark-card__author">15.11.2026</p>
+          </div>
+        </article>
+        <article class="landmark-card">
+          <div class="landmark-card__body">
+            <h3 class="landmark-card__title">Караван-сарай</h3>
+            <p class="landmark-card__category">Статус: на проверке</p>
+            <p class="landmark-card__author">10.11.2026</p>
+          </div>
+        </article>
+        <article class="landmark-card">
+          <div class="landmark-card__body">
+            <h3 class="landmark-card__title">Озеро Развал</h3>
+            <p class="landmark-card__category">Статус: отклонена</p>
+            <p class="landmark-card__author">01.11.2026</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__contacts">
+        <p>Телефон: <a href="tel:+78007654321">8-800-765-43-21</a></p>
+        <p>E-mail: <a href="mailto:info@orenlandmarks.ru">info@orenlandmarks.ru</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

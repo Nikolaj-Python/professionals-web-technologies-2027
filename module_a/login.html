@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — Открой Оренбуржье</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-page {
+      min-height: calc(100vh - var(--header-height));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .auth-card {
+      background: var(--color-surface);
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+    }
+    .auth-card h1 {
+      font-size: 1.6rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: var(--color-primary-dark);
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color var(--transition);
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+    .form-group input:invalid:not(:placeholder-shown) {
+      border-color: #e74c3c;
+    }
+    .auth-card .btn {
+      width: 100%;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+    .auth-links {
+      margin-top: 1.25rem;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" id="logo">
+        <img src="img/logo.png" alt="Открой Оренбуржье">
+      </a>
+      <nav class="main-nav" id="main-nav">
+        <ul class="main-nav__list">
+          <li><a href="login.html" id="nav-login">Войти</a></li>
+          <li><a href="register.html" id="nav-register">Регистрация</a></li>
+          <li><a href="profile.html" id="nav-profile">Личный кабинет</a></li>
+          <li><a href="index.html#popular-section" id="nav-catalog">Популярные достопримечательности</a></li>
+          <li><a href="index.html#search-section" id="go-to-search">Поиск достопримечательностей</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1>Вход в личный кабинет</h1>
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Пароль</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn">Войти</button>
+      </form>
+      <div class="auth-links">
+        <a href="#">Забыли пароль?</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__contacts">
+        <p>Телефон: <a href="tel:+78007654321">8-800-765-43-21</a></p>
+        <p>E-mail: <a href="mailto:info@orenlandmarks.ru">info@orenlandmarks.ru</a></p>
+      </div>
+      <nav class="footer__nav">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="login.html">Вход</a></li>
+          <li><a href="register.html">Регистрация</a></li>
+          <li><a href="profile.html">Личный кабинет</a></li>
+          <li><a href="landmark.html">Страница достопримечательности</a></li>
+          <li><a href="admin.html">Административная панель</a></li>
+          <li><a href="index_dark.html">Главная — тёмная тема</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

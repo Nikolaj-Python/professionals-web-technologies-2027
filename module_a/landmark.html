@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Гора Верблюд — Открой Оренбуржье</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .landmark-hero img { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius); }
+    .landmark-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 1rem 0 1.5rem; color: var(--color-text-muted); }
+    .comments { margin-top: 3rem; }
+    .comment { background: var(--color-surface); padding: 1.25rem; border-radius: var(--radius); margin-bottom: 1rem; box-shadow: var(--shadow); }
+    .comment__meta { font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.5rem; }
+    .correction-form { margin-top: 3rem; background: var(--color-surface); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); max-width: 560px; }
+    .correction-form h2 { margin-bottom: 1.25rem; }
+    .correction-form .form-group { margin-bottom: 1rem; }
+    .correction-form label { display: block; margin-bottom: 0.3rem; font-weight: 500; }
+    .correction-form input,
+    .correction-form select,
+    .correction-form textarea { width: 100%; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" id="logo"><img src="img/logo.png" alt="Открой Оренбуржье"></a>
+      <nav class="main-nav" id="main-nav">
+        <ul class="main-nav__list">
+          <li><a href="login.html" id="nav-login">Войти</a></li>
+          <li><a href="register.html" id="nav-register">Регистрация</a></li>
+          <li><a href="profile.html" id="nav-profile">Личный кабинет</a></li>
+          <li><a href="index.html#popular-section" id="nav-catalog">Популярные достопримечательности</a></li>
+          <li><a href="index.html#search-section" id="go-to-search">Поиск достопримечательностей</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 2rem 1rem 4rem">
+    <article class="landmark-hero">
+      <h1>Гора Верблюд</h1>
+      <div class="landmark-meta">
+        <span>Категория: Природный объект</span>
+        <span>Автор: Иван Петров</span>
+        <span>★★★★☆ 128 оценок</span>
+      </div>
+      <img src="img/landmark-1.jpg" alt="Гора Верблюд">
+      <div style="margin-top:1.5rem; max-width:720px">
+        <p>Гора Верблюд — уникальная природная скала в Оренбургской области, формой напоминающая лежащего верблюда. Это одно из самых посещаемых и фотогеничных мест региона. Высота скалы составляет около 40 метров.</p>
+        <p style="margin-top:1rem">Место популярно среди туристов и краеведов. С вершины открывается живописный вид на окрестности. Рекомендуется посещать в светлое время суток.</p>
+      </div>
+    </article>
+
+    <!-- Комментарии (минимум 3) -->
+    <section class="comments">
+      <h2>Комментарии</h2>
+      <div class="comment">
+        <div class="comment__meta">12.11.2026 · Анна Смирнова</div>
+        <p>Потрясающее место! Обязательно возьмите воду и удобную обувь.</p>
+      </div>
+      <div class="comment">
+        <div class="comment__meta">05.11.2026 · Сергей Козлов</div>
+        <p>Были с детьми — всем понравилось. Фото получаются отличные.</p>
+      </div>
+      <div class="comment">
+        <div class="comment__meta">28.10.2026 · Ольга Морозова</div>
+        <p>Красиво, но дорога к скале немного разбита. Лучше ехать на кроссовере.</p>
+      </div>
+    </section>
+
+    <!-- Форма «Предложить исправление» (id: correction-form) -->
+    <section class="correction-form" id="correction-form">
+      <h2>Предложить исправление</h2>
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="correction-name">Ваше имя</label>
+          <input type="text" id="correction-name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label for="correction-email">E-mail</label>
+          <input type="email" id="correction-email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="correction-type">Тип исправления</label>
+          <select id="correction-type" name="type" required>
+            <option value="">Выберите...</option>
+            <option>Неточность в описании</option>
+            <option>Устаревшие данные</option>
+            <option>Некорректные координаты</option>
+            <option>Некачественное фото</option>
+            <option>Другое</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="correction-text">Описание</label>
+          <textarea id="correction-text" name="text" rows="4" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="correction-file">Загрузить фото</label>
+          <input type="file" id="correction-file" name="file" accept="image/*">
+        </div>
+        <div class="form-group" style="display:flex;gap:0.5rem;align-items:flex-start">
+          <input type="checkbox" id="correction-consent" name="consent" required>
+          <label for="correction-consent">Согласен на обработку персональных данных</label>
+        </div>
+        <button type="submit" class="btn" id="correction-submit">Отправить</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__contacts">
+        <p>Телефон: <a href="tel:+78007654321">8-800-765-43-21</a></p>
+        <p>E-mail: <a href="mailto:info@orenlandmarks.ru">info@orenlandmarks.ru</a></p>
+      </div>
+      <nav class="footer__nav">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="login.html">Вход</a></li>
+          <li><a href="register.html">Регистрация</a></li>
+          <li><a href="profile.html">Личный кабинет</a></li>
+          <li><a href="landmark.html">Страница достопримечательности</a></li>
+          <li><a href="admin.html">Административная панель</a></li>
+          <li><a href="index_dark.html">Главная — тёмная тема</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — Открой Оренбуржье</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-page { min-height: calc(100vh - var(--header-height)); display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+    .auth-card { background: var(--color-surface); padding: 2.5rem; border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; max-width: 480px; }
+    .auth-card h1 { font-size: 1.6rem; margin-bottom: 1.5rem; text-align: center; color: var(--color-primary-dark); }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-group label { display: block; margin-bottom: 0.35rem; font-weight: 500; }
+    .form-group input[type="text"],
+    .form-group input[type="email"],
+    .form-group input[type="password"],
+    .form-group input[type="date"],
+    .form-group input[type="tel"] {
+      width: 100%; padding: 0.7rem 1rem; border: 1px solid var(--color-border); border-radius: 8px; font-size: 1rem;
+    }
+    .form-group input:focus { outline: none; border-color: var(--color-primary); }
+    .checkbox-group { display: flex; align-items: flex-start; gap: 0.6rem; margin: 1.25rem 0; }
+    .checkbox-group input { margin-top: 0.25rem; }
+    .msg { font-size: 0.85rem; margin-top: 0.3rem; padding: 0.4rem 0.6rem; border-radius: 6px; }
+    .msg--ok { background: #d4edda; color: #155724; }
+    .msg--error { background: #f8d7da; color: #721c24; }
+    .msg--empty { background: #fff3cd; color: #856404; }
+    .auth-card .btn { width: 100%; text-align: center; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="index.html" class="logo" id="logo"><img src="img/logo.png" alt="Открой Оренбуржье"></a>
+      <nav class="main-nav" id="main-nav">
+        <ul class="main-nav__list">
+          <li><a href="login.html" id="nav-login">Войти</a></li>
+          <li><a href="register.html" id="nav-register">Регистрация</a></li>
+          <li><a href="profile.html" id="nav-profile">Личный кабинет</a></li>
+          <li><a href="index.html#popular-section" id="nav-catalog">Популярные достопримечательности</a></li>
+          <li><a href="index.html#search-section" id="go-to-search">Поиск достопримечательностей</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1>Регистрация</h1>
+      <form action="#" method="post">
+        <div class="form-group">
+          <label for="email">E-mail *</label>
+          <input type="email" id="email" name="email" required placeholder="name@example.com">
+          <!-- Примеры сообщений (сверстаны, валидация не нужна) -->
+          <div class="msg msg--ok" style="display:none">E-mail корректный</div>
+          <div class="msg msg--error" style="display:none">Некорректный e-mail</div>
+          <div class="msg msg--empty" style="display:none">Заполните обязательное поле</div>
+        </div>
+
+        <div class="form-group">
+          <label for="lastname">Фамилия *</label>
+          <input type="text" id="lastname" name="lastname" required>
+        </div>
+
+        <div class="form-group">
+          <label for="firstname">Имя *</label>
+          <input type="text" id="firstname" name="firstname" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Пароль *</label>
+          <input type="password" id="password" name="password" required minlength="5">
+        </div>
+
+        <div class="form-group">
+          <label for="password_confirm">Повтор пароля *</label>
+          <input type="password" id="password_confirm" name="password_confirm" required>
+        </div>
+
+        <div class="form-group">
+          <label for="birthday">Дата рождения</label>
+          <input type="date" id="birthday" name="birthday">
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Номер телефона</label>
+          <input type="tel" id="phone" name="phone" placeholder="+7 (999) 123-45-67">
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="consent" name="consent" required>
+          <label for="consent">Согласен на обработку персональных данных *</label>
+        </div>
+
+        <button type="submit" class="btn">Зарегистрироваться</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="container footer__inner">
+      <div class="footer__contacts">
+        <p>Телефон: <a href="tel:+78007654321">8-800-765-43-21</a></p>
+        <p>E-mail: <a href="mailto:info@orenlandmarks.ru">info@orenlandmarks.ru</a></p>
+      </div>
+      <nav class="footer__nav">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="login.html">Вход</a></li>
+          <li><a href="register.html">Регистрация</a></li>
+          <li><a href="profile.html">Личный кабинет</a></li>
+          <li><a href="landmark.html">Страница достопримечательности</a></li>
+          <li><a href="admin.html">Административная панель</a></li>
+          <li><a href="index_dark.html">Главная — тёмная тема</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
