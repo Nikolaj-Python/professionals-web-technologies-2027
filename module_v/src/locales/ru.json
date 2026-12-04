@@ -1,0 +1,42 @@
+{
+  "app": {
+    "title": "Кухни мира",
+    "loading": "Загрузка..."
+  },
+  "nav": {
+    "home": "Главная",
+    "recipes": "Рецепты",
+    "favorites": "Избранное",
+    "myRecipes": "Мои рецепты",
+    "login": "Войти",
+    "register": "Регистрация",
+    "logout": "Выйти"
+  },
+  "recipe": {
+    "difficulty": "Сложность",
+    "time": "Время",
+    "price": "Цена",
+    "free": "Бесплатно",
+    "ingredients": "Ингредиенты",
+    "steps": "Шаги",
+    "addFavorite": "В избранное",
+    "removeFavorite": "Убрать из избранного",
+    "buy": "Купить",
+    "newNotification": "Новый рецепт!"
+  },
+  "auth": {
+    "email": "E-mail",
+    "password": "Пароль",
+    "name": "Имя",
+    "submitLogin": "Войти",
+    "submitRegister": "Зарегистрироваться"
+  },
+  "common": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "edit": "Изменить",
+    "search": "Поиск",
+    "filter": "Фильтр"
+  }
+}

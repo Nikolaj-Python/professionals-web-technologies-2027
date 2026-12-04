@@ -1,20 +1,18 @@
-"""Полный CRUD рецептов (для админки / авторизованных пользователей)."""
+"""Полный CRUD рецептов + WebSocket notify."""
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
 from typing import Optional
 import os
-import uuid
 
 from app.database import get_db
 from app.models.user import User
-from app.models.recipe import Recipe, RecipeImage, Step
+from app.models.recipe import Recipe, RecipeImage
 from app.api.deps import get_current_user
 from app.services.images import process_image
+from app.ws import notify_new_recipe
 
 router = APIRouter(prefix="/recipes", tags=["Recipes CRUD"])
-
 UPLOAD_DIR = "uploads/recipes"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -61,6 +59,14 @@ async def create_recipe(
         ))
 
     await db.flush()
+
+    # Уведомление подписчикам WebSocket
+    await notify_new_recipe({
+        "id": recipe.id,
+        "title": recipe.title,
+        "description": recipe.description,
+    })
+
     return {"id": recipe.id, "title": recipe.title, "success": True}
 
 
@@ -96,7 +102,6 @@ async def update_recipe(
     if category_id is not None:
         recipe.category_id = category_id
 
-    # Если название изменилось — пересоздаём водяные знаки
     if title and title != old_title:
         result = await db.execute(select(RecipeImage).where(RecipeImage.recipe_id == recipe.id))
         for img in result.scalars().all():

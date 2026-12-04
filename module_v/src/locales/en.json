@@ -1,0 +1,42 @@
+{
+  "app": {
+    "title": "World Kitchens",
+    "loading": "Loading..."
+  },
+  "nav": {
+    "home": "Home",
+    "recipes": "Recipes",
+    "favorites": "Favorites",
+    "myRecipes": "My recipes",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out"
+  },
+  "recipe": {
+    "difficulty": "Difficulty",
+    "time": "Time",
+    "price": "Price",
+    "free": "Free",
+    "ingredients": "Ingredients",
+    "steps": "Steps",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites",
+    "buy": "Buy",
+    "newNotification": "New recipe!"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "submitLogin": "Log in",
+    "submitRegister": "Sign up"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "filter": "Filter"
+  }
+}

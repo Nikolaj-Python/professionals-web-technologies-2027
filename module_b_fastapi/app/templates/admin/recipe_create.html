@@ -1,0 +1,55 @@
+{% extends "admin/base.html" %}
+{% block title %}Новый рецепт{% endblock %}
+{% block content %}
+<h1>Новый рецепт</h1>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" action="/admin/recipes/create" enctype="multipart/form-data" class="card" style="padding:1.5rem;max-width:720px">
+  <div class="form-group">
+    <label>Название * (макс. 20)</label>
+    <input type="text" name="title" maxlength="20" required value="{{ title or '' }}">
+  </div>
+  <div class="form-group">
+    <label>Описание * (50–250 символов)</label>
+    <textarea name="description" rows="4" required style="width:100%;padding:.55rem .75rem;border:1px solid #ddd;border-radius:6px;font:inherit">{{ description or '' }}</textarea>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+    <div class="form-group">
+      <label>Время (мин) *</label>
+      <input type="number" name="cooking_time" min="1" required value="{{ cooking_time or 30 }}">
+    </div>
+    <div class="form-group">
+      <label>Сложность *</label>
+      <select name="difficulty">
+        <option value="легко">Легко</option>
+        <option value="средне" selected>Средне</option>
+        <option value="сложно">Сложно</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Цена (0 = бесплатно)</label>
+      <input type="number" name="price" min="0" step="0.01" value="{{ price or 0 }}">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Категория *</label>
+    <select name="category_id" required>
+      <option value="">Выберите...</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Изображения * (минимум 2)</label>
+    <input type="file" name="images" accept="image/*" multiple required>
+  </div>
+  <div style="display:flex;gap:.75rem;margin-top:1rem">
+    <button type="submit" class="btn">Создать рецепт</button>
+    <a href="/admin/recipes" class="btn btn-outline">Отмена</a>
+  </div>
+</form>
+{% endblock %}
