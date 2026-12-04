@@ -9,80 +9,107 @@
 
 ```
 professionals-web-technologies-2027/
-├── README.md                 # этот файл
-├── module_a/                 # Модуль А — вёрстка «Открой Оренбуржье» (только HTML + CSS)
-│   ├── index.html
-│   ├── login.html
-│   ├── register.html
-│   ├── profile.html
-│   ├── landmark.html
-│   ├── admin.html
-│   ├── index_dark.html
-│   ├── css/
-│   │   └── style.css
-│   └── img/                  # сюда класть логотипы, иконки, фото из media
-├── module_b/                 # Модуль Б — Админ-панель + REST API «Кухни мира»
-│   └── README.md             # инструкции по запуску (Laravel / Django / Yii)
-└── module_v/                 # Модуль В — SPA (Vue или React)
-    └── README.md
+├── README.md
+├── module_a/                 # Модуль А — вёрстка «Открой Оренбуржье» (HTML + CSS)
+│   ├── index.html + 6 страниц
+│   ├── css/style.css
+│   └── img/
+├── module_b/                 # Модуль Б — Админ-панель + REST API (Laravel)
+│   ├── README.md
+│   ├── app/Models/
+│   ├── database/migrations/
+│   └── routes/api.php
+└── module_v/                 # Модуль В — SPA (Vue 3 + Pinia + Vue Router)
+    ├── README.md
+    ├── src/
+    │   ├── api/
+    │   ├── components/
+    │   ├── views/
+    │   ├── stores/
+    │   └── router/
+    ├── package.json
+    └── vite.config.js
 ```
 
-## Модуль А (приоритет прямо сейчас)
+---
 
-**Стек:** только HTML + CSS. **Запрещены** JavaScript и любые CSS-фреймворки.
+## Модуль А — Вёрстка (приоритет сейчас)
 
-Проверка идёт в Chrome **с отключённым JavaScript**.
+**Стек:** только HTML + CSS. **Запрещены** JavaScript и CSS-фреймворки.  
+Проверка в Chrome **с отключённым JavaScript**.
 
-### Жёсткие требования
-- 7 страниц с точными именами файлов
-- Все `id` из задания
-- Адаптив 360 → 1920 px (минимум 4 структурных изменения)
-- Бургер-меню, слайдер и тёмная тема — **только на CSS**
-- Валидный HTML (validator.w3.org)
-- Git: минимум 4 осмысленных коммита
-- Цвета из `colors.png`, шрифты из `media/fonts/`
+Уже сделано:
+- Все 7 страниц с правильными именами и `id`
+- Бургер-меню на CSS
+- Слайдер на `radio` + `transform`
+- Адаптив 360→1920
+- Тёмная тема (`index_dark.html`)
+- Форма «Предложить исправление»
 
-### План на 14 дней (из `plan_etap1_modul_A.md`)
+Что доделать:
+1. Реальные картинки и логотип → `module_a/img/`
+2. Цвета из `colors.png` в CSS-переменные
+3. Шрифты из `media/fonts/`
+4. Форму «Предложить исправление» максимально близко к макету
+5. Идеальный `@media print`
+6. Ещё 3–4 осмысленных коммита
 
-**Неделя 1 — основа**
-1. Структура проекта + семантический каркас + валидатор + коммит №1
-2. Переменные `:root`, шапка на Flexbox, стили ссылок + коммит №2
-3. Карточки на CSS Grid, преимущества, подвал
-4. Адаптив (360 / 768 / 1100), минимум 4 структурных изменения + коммит №3
-5. Формы login / register
-6. Разбор с наставником
-7. Отдых / добивка
+---
 
-**Неделя 2 — приёмы без JS**
-8. Бургер-меню на `checkbox` + `:checked`
-9. Слайдер на `radio` + `transform`
-10. Тёмная тема + `index_dark.html` + коммит №4
-11. Печать (`@media print`) + форма «Предложить исправление» строго по макету
-12. profile.html + admin.html
-13. Прогон одной страницы на время (2 часа)
-14. Итоговый разбор + чек-лист
+## Модуль Б — Сервер (Laravel)
 
-### Чек-лист перед сдачей Модуля А
-- [ ] HTML проходит валидатор W3C без ошибок
-- [ ] Все `id` и названия файлов совпадают с заданием
-- [ ] Адаптив от 360 до 1920 px, нет горизонтальной прокрутки
-- [ ] Бургер, слайдер и тёмная тема работают без JS
-- [ ] Печать выглядит аккуратно (только название + ч/б картинка + «Добро пожаловать!»)
-- [ ] Цвета, шрифты и размеры из выданных материалов
-- [ ] ≥ 4 осмысленных коммита
-- [ ] Папки и файлы названы правильно, стили вынесены
+**Стек:** Laravel 11/12 + MySQL + Sanctum + Intervention Image
 
-## Модуль Б и В
+Уже есть:
+- Полный набор миграций (categories, ingredients, recipes, images, steps, favorites, purchases)
+- Модель `Recipe` с `formatted_time` и связями
+- Заготовка `routes/api.php` со всеми нужными маршрутами
+- Подробный README с чек-листом
 
-Скелеты и инструкции лежат в соответствующих папках.  
-Разрешённые фреймворки:
-- **Б:** Laravel 10/11/12, Django 5.1.7, Yii 2/3
-- **В:** Vue или React + роутер
+Что делать:
+```bash
+cd module_b
+composer create-project laravel/laravel .
+# скопировать миграции и модели
+php artisan migrate
+php artisan db:seed
+```
+
+Обязательные пользователи:
+- `admin@champ2026.lan` / `champ2026`
+- `user@champ2026.lan` / `Champ2026`
+
+---
+
+## Модуль В — SPA (Vue 3)
+
+**Стек:** Vue 3 + Vue Router + Pinia + Axios + Vite
+
+Уже есть готовый скелет:
+- Авторизация / регистрация с обработкой ошибок 422
+- Список рецептов + сортировки
+- Конструктор с **drag-and-drop**
+- WebSocket-уведомления
+- Обязательный заголовок `Client: ...`
+- Роутер с защитой маршрутов
+
+Запуск:
+```bash
+cd module_v
+npm install
+npm run dev
+```
+
+Не забудь поменять `VITE_CLIENT_LOGIN` в `.env` на свой логин.
+
+---
 
 ## Полезные ссылки
+
 - [MDN HTML/CSS](https://developer.mozilla.org)
 - [W3C Validator](https://validator.w3.org)
-- [Can I use](https://caniuse.com)
+- [Laravel Docs](https://laravel.com/docs)
+- [Vue 3 Docs](https://vuejs.org)
 
 ---
 
