@@ -6,14 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Purchase;
 use App\Models\Recipe;
 use App\Models\Step;
+use App\Models\StepCompletion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 class PurchaseController extends Controller
 {
-    /**
-     * POST /purchase
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -26,14 +24,12 @@ class PurchaseController extends Controller
             return response()->json(['message' => 'Recipe not found'], 404);
         }
 
-        // Бесплатный рецепт
         if ((float) $recipe->price <= 0) {
             return response()->json(['message' => 'This recipe is free'], 400);
         }
 
         $user = $request->user();
 
-        // Уже куплен?
         $already = Purchase::where('user_id', $user->id)
             ->where('recipe_id', $recipe->id)
             ->where('status', 'paid')
@@ -48,11 +44,10 @@ class PurchaseController extends Controller
             'recipe_id' => $recipe->id,
             'total_amount' => $recipe->price,
             'status' => 'pending',
-            'expires_at' => Carbon::now()->addMinute(), // 1 минута на оплату
+            'expires_at' => Carbon::now()->addMinute(),
         ]);
 
-        // payment_link должен содержать webhook url
-        $webhookUrl = url('/api/webhook'); // или /recipe-api/webhook
+        $webhookUrl = url('/api/webhook');
         $paymentLink = url("/public/pay?order_id={$purchase->id}&url=" . urlencode($webhookUrl));
 
         return response()->json([
@@ -63,9 +58,6 @@ class PurchaseController extends Controller
         ], 201);
     }
 
-    /**
-     * GET /purchases
-     */
     public function index(Request $request)
     {
         $purchases = Purchase::with(['recipe.images'])
@@ -94,9 +86,6 @@ class PurchaseController extends Controller
         return response()->json($purchases);
     }
 
-    /**
-     * GET /purchase/{id}
-     */
     public function show(Request $request, int $id)
     {
         $purchase = Purchase::with(['recipe.steps', 'recipe.images'])
@@ -106,6 +95,11 @@ class PurchaseController extends Controller
         if (!$purchase) {
             return response()->json(['message' => 'Purchase not found'], 404);
         }
+
+        $completedIds = StepCompletion::where('purchase_id', $purchase->id)
+            ->where('user_id', $request->user()->id)
+            ->pluck('step_id')
+            ->toArray();
 
         $recipe = $purchase->recipe;
 
@@ -119,15 +113,17 @@ class PurchaseController extends Controller
                 'difficulty' => $recipe->difficulty,
                 'cooking_time' => $recipe->cooking_time,
                 'formatted_time' => $recipe->formatted_time,
-                'steps' => $recipe->steps->map(function ($step) use ($purchase) {
-                    // is_completed можно хранить в отдельной таблице step_completions
+                'steps' => $recipe->steps->map(function ($step) use ($completedIds) {
+                    $completed = in_array($step->id, $completedIds);
                     return [
                         'id' => $step->id,
                         'title' => $step->title,
                         'description' => $step->description,
                         'order' => $step->order,
-                        'is_completed' => false, // TODO: реализовать прогресс
-                        'completed_at' => null,
+                        'is_completed' => $completed,
+                        'completed_at' => $completed
+                            ? StepCompletion::where('step_id', $step->id)->value('completed_at')
+                            : null,
                     ];
                 }),
             ],
@@ -137,9 +133,6 @@ class PurchaseController extends Controller
         ]);
     }
 
-    /**
-     * GET /purchase/{id}/progress
-     */
     public function progress(Request $request, int $id)
     {
         $purchase = Purchase::with('recipe.steps')
@@ -151,26 +144,30 @@ class PurchaseController extends Controller
         }
 
         $steps = $purchase->recipe->steps;
+        $completions = StepCompletion::where('purchase_id', $purchase->id)
+            ->where('user_id', $request->user()->id)
+            ->get()
+            ->keyBy('step_id');
 
         return response()->json([
             'purchase_id' => $purchase->id,
             'recipe_id' => $purchase->recipe_id,
             'recipe_title' => $purchase->recipe->title,
             'total_steps' => $steps->count(),
-            'completed_steps' => 0, // TODO
-            'steps' => $steps->map(fn ($s) => [
-                'id' => $s->id,
-                'title' => $s->title,
-                'order' => $s->order,
-                'completed' => false,
-                'completed_at' => null,
-            ]),
+            'completed_steps' => $completions->count(),
+            'steps' => $steps->map(function ($s) use ($completions) {
+                $comp = $completions->get($s->id);
+                return [
+                    'id' => $s->id,
+                    'title' => $s->title,
+                    'order' => $s->order,
+                    'completed' => (bool) $comp,
+                    'completed_at' => $comp?->completed_at,
+                ];
+            }),
         ]);
     }
 
-    /**
-     * POST /steps/{stepId}/complete
-     */
     public function completeStep(Request $request, int $stepId)
     {
         $request->validate([
@@ -180,7 +177,6 @@ class PurchaseController extends Controller
 
         $user = $request->user();
 
-        // Проверяем, что рецепт куплен
         $purchase = Purchase::where('user_id', $user->id)
             ->where('recipe_id', $request->recipe_id)
             ->where('status', 'paid')
@@ -198,8 +194,21 @@ class PurchaseController extends Controller
             return response()->json(['message' => 'Step not found'], 404);
         }
 
-        // Здесь нужно сохранять прогресс (таблица step_user или подобная)
-        // Упрощённо возвращаем успех
+        if ($request->boolean('completed')) {
+            StepCompletion::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'step_id' => $step->id,
+                    'purchase_id' => $purchase->id,
+                ],
+                ['completed_at' => now()]
+            );
+        } else {
+            StepCompletion::where('user_id', $user->id)
+                ->where('step_id', $step->id)
+                ->where('purchase_id', $purchase->id)
+                ->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -207,8 +216,8 @@ class PurchaseController extends Controller
             'step' => [
                 'id' => $step->id,
                 'title' => $step->title,
-                'completed' => true,
-                'completed_at' => now()->toISOString(),
+                'completed' => $request->boolean('completed'),
+                'completed_at' => $request->boolean('completed') ? now()->toISOString() : null,
             ],
         ]);
     }
