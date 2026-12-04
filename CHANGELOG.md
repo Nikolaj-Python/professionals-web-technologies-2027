@@ -5,6 +5,13 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 проект следует [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.3.0] — 2026-12-04
+
+### Добавлено
+- Раздел **Wiki** в репозитории (`wiki/`): Home, Getting Started, Modules, FAQ
+- Ветки: `feature/fastapi-admin-ui`, `feature/vue-i18n`, `feature/websocket-notifications`
+- Документация: CONTRIBUTING, Bug Report / Feature templates, memory.md, i18n
+
 ## [1.2.0] — 2026-12-04
 
 ### Добавлено
@@ -46,6 +53,7 @@
 
 ---
 
+[1.3.0]: https://github.com/Nikolaj-Python/professionals-web-technologies-2027/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Nikolaj-Python/professionals-web-technologies-2027/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nikolaj-Python/professionals-web-technologies-2027/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Nikolaj-Python/professionals-web-technologies-2027/releases/tag/v1.0.0

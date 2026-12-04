@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |------|----------|
-| **Version** | `1.2.0` |
+| **Version** | `1.3.0` |
 | **Codename** | Kitchen World |
 | **Release date** | 2026-12-04 |
 | **Status** | Active development |
