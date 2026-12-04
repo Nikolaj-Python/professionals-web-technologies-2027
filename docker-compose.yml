@@ -1,18 +1,4 @@
-# Общий docker-compose для всего проекта (по желанию)
 services:
-  # FastAPI (альтернативный бэкенд)
-  fastapi:
-    build: ./module_b_fastapi
-    ports:
-      - "8000:8000"
-    environment:
-      DATABASE_URL: mysql+aiomysql://user:password@mysql:3306/recipes
-      SECRET_KEY: dev-secret-key
-    depends_on:
-      - mysql
-    volumes:
-      - ./module_b_fastapi:/app
-
   mysql:
     image: mysql:8.0
     environment:
@@ -24,8 +10,44 @@ services:
       - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 10
 
-  # Vue SPA (модуль В)
+  # FastAPI (альтернативный бэкенд)
+  fastapi:
+    build: ./module_b_fastapi
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+aiomysql://user:password@mysql:3306/recipes
+      SECRET_KEY: dev-secret-key-change-me
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./module_b_fastapi:/app
+      - uploads:/app/uploads
+
+  # Laravel (основной безопасный вариант)
+  laravel:
+    image: webdevops/php-nginx:8.3
+    ports:
+      - "8080:80"
+    working_dir: /app
+    environment:
+      WEB_DOCUMENT_ROOT: /app/public
+      DB_HOST: mysql
+      DB_DATABASE: recipes
+      DB_USERNAME: user
+      DB_PASSWORD: password
+    volumes:
+      - ./module_b:/app
+    depends_on:
+      - mysql
+
+  # Vue SPA
   frontend:
     image: node:20-alpine
     working_dir: /app
@@ -39,3 +61,4 @@ services:
 
 volumes:
   mysql_data:
+  uploads:
