@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Админ{% endblock %} — Кухни мира</title>
+  <style>
+    :root {
+      --primary: #1a5f7a;
+      --primary-dark: #0d3b4d;
+      --bg: #f4f6f9;
+      --sidebar-w: 240px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: #222; }
+    .sidebar {
+      position: fixed; left: 0; top: 0; bottom: 0;
+      width: var(--sidebar-w); background: var(--primary); color: #fff;
+      display: flex; flex-direction: column;
+    }
+    .sidebar .brand { padding: 1.25rem; font-size: 1.2rem; font-weight: 700; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .sidebar nav { flex: 1; padding: .75rem 0; }
+    .sidebar a {
+      display: block; padding: .7rem 1.25rem; color: #cce5ff; text-decoration: none;
+      transition: background .15s;
+    }
+    .sidebar a:hover, .sidebar a.active { background: rgba(255,255,255,.12); color: #fff; }
+    .sidebar .footer { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,.15); font-size: .85rem; }
+    .content { margin-left: var(--sidebar-w); padding: 2rem; min-height: 100vh; }
+    h1 { font-size: 1.5rem; margin-bottom: 1.25rem; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.06); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; font-weight: 600; font-size: .85rem; color: #555; }
+    .btn {
+      display: inline-block; padding: .45rem 1rem; border-radius: 6px; border: none;
+      cursor: pointer; font-size: .9rem; text-decoration: none; color: #fff; background: var(--primary);
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-danger { background: #c0392b; }
+    .btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+    .btn-outline { background: transparent; border: 1px solid #ccc; color: #333; }
+    .badge { display: inline-block; padding: .2rem .55rem; border-radius: 4px; font-size: .75rem; color: #fff; }
+    .badge-success { background: #27ae60; }
+    .badge-warning { background: #f39c12; }
+    .badge-danger { background: #c0392b; }
+    .badge-secondary { background: #7f8c8d; }
+    .filters { display: flex; gap: .75rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .filters select, .filters input {
+      padding: .45rem .75rem; border: 1px solid #ddd; border-radius: 6px; font-size: .9rem;
+    }
+    .pagination { margin-top: 1rem; display: flex; gap: .5rem; }
+    .pagination a, .pagination span {
+      padding: .35rem .7rem; border-radius: 4px; background: #fff; border: 1px solid #ddd;
+      text-decoration: none; color: #333; font-size: .85rem;
+    }
+    .pagination .active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .form-card { max-width: 400px; padding: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: .3rem; font-weight: 500; font-size: .9rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: .55rem .75rem; border: 1px solid #ddd; border-radius: 6px; font-size: .95rem;
+    }
+    .alert { padding: .75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .alert-error { background: #fdecea; color: #c0392b; }
+    .alert-success { background: #e8f8f0; color: #27ae60; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 1.5rem; }
+    @media (max-width: 800px) {
+      .sidebar { width: 100%; position: relative; }
+      .content { margin-left: 0; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">Кухни мира</div>
+    <nav>
+      <a href="/admin/recipes" class="{% if request.url.path.startswith('/admin/recipes') %}active{% endif %}">Рецепты</a>
+      <a href="/admin/categories" class="{% if request.url.path.startswith('/admin/categories') %}active{% endif %}">Категории</a>
+      <a href="/admin/ingredients" class="{% if request.url.path.startswith('/admin/ingredients') %}active{% endif %}">Ингредиенты</a>
+      <a href="/admin/orders" class="{% if request.url.path.startswith('/admin/orders') %}active{% endif %}">Заказы</a>
+    </nav>
+    <div class="footer">
+      {% if user %}{{ user.email }}{% endif %}<br>
+      <a href="/admin/logout" style="color:#a5d8ff;padding:0">Выйти</a>
+    </div>
+  </aside>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% block title %}Рецепты{% endblock %}
+{% block content %}
+<h1>Рецепты</h1>
+
+<form class="filters" method="get">
+  <select name="difficulty">
+    <option value="">Сложность</option>
+    <option value="легко" {% if difficulty == 'легко' %}selected{% endif %}>Легко</option>
+    <option value="средне" {% if difficulty == 'средне' %}selected{% endif %}>Средне</option>
+    <option value="сложно" {% if difficulty == 'сложно' %}selected{% endif %}>Сложно</option>
+  </select>
+  <select name="sort">
+    <option value="newest_desc" {% if sort == 'newest_desc' %}selected{% endif %}>Сначала новые</option>
+    <option value="newest_asc" {% if sort == 'newest_asc' %}selected{% endif %}>Сначала старые</option>
+    <option value="time_asc" {% if sort == 'time_asc' %}selected{% endif %}>Время ↑</option>
+    <option value="time_desc" {% if sort == 'time_desc' %}selected{% endif %}>Время ↓</option>
+  </select>
+  <button type="submit" class="btn btn-sm">Применить</button>
+</form>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Категория</th>
+        <th>Время</th>
+        <th>Сложность</th>
+        <th>Цена</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in recipes %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.title }}</td>
+        <td>{{ r.category.name if r.category else '—' }}</td>
+        <td>{{ r.formatted_time }}</td>
+        <td>{{ r.difficulty }}</td>
+        <td>{% if r.price > 0 %}{{ r.price }} ₽{% else %}Бесплатно{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:#999;padding:2rem">Рецептов пока нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% for p in range(1, total_pages + 1) %}
+    {% if p == page %}
+      <span class="active">{{ p }}</span>
+    {% else %}
+      <a href="?page={{ p }}&difficulty={{ difficulty }}&sort={{ sort }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
