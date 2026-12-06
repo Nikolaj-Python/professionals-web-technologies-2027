@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+build/
+public/build/
+module_v/dist/
+
+# Laravel
+module_b/storage/*.key
+module_b/storage/logs/*
+module_b/storage/framework/cache/*
+module_b/storage/framework/sessions/*
+module_b/storage/framework/views/*
+module_b/bootstrap/cache/*
+module_b/public/storage
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+module_b_fastapi/uploads/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Test / coverage
+coverage/
+.phpunit.result.cache
+.pytest_cache/

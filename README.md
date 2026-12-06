@@ -1,64 +1,68 @@
 # Кухни мира / Открой Оренбуржье
 
-Региональный этап **«Профессионалы» 2027** — компетенция **Веб-технологии**.
+**Версия 2.0.0** · Профессионалы 2027 · Веб-технологии
 
-**Версия:** 1.7.0  
-**Репозиторий:** https://github.com/Nikolaj-Python/professionals-web-technologies-2027
+https://github.com/Nikolaj-Python/professionals-web-technologies-2027
 
 ---
 
-## Структура
+## Модули
 
-```
-├── module_a/           # Модуль А — HTML/CSS (без JS)
-├── module_b/           # Модуль Б — Laravel (сдача)
-├── module_b_fastapi/   # FastAPI (учебный)
-├── module_v/           # Модуль В — Vue 3 SPA
-├── docs/
-├── wiki/
-├── SUBMIT.md           # Чеклист сдачи
-├── CHANGELOG.md
-├── VERSION             # 1.7.0
-└── docker-compose.yml
-```
+| | Папка | Стек | Сдача |
+|---|--------|------|--------|
+| **A** | `module_a/` | HTML5 + CSS3 | ✅ основной |
+| **B** | `module_b/` | Laravel + MySQL | ✅ основной |
+| **V** | `module_v/` | Vue 3 | ✅ основной |
+| — | `module_b_fastapi/` | FastAPI | ❌ учебный |
 
 ---
 
 ## Быстрый старт
 
 ```bash
+git clone https://github.com/Nikolaj-Python/professionals-web-technologies-2027.git
+cd professionals-web-technologies-2027
 docker compose up --build
 ```
 
-| Сервис | URL |
-|--------|-----|
-| Laravel / admin | http://localhost:8080/admin |
-| API | http://localhost:8080/recipe-api |
-| Vue | http://localhost:5173 |
+| URL | Что |
+|-----|-----|
+| http://localhost:8080/admin | Laravel админка |
+| http://localhost:8080/recipe-api | REST API |
+| http://localhost:5173 | Vue SPA |
 
-Учётки: `admin@champ2026.lan` / `champ2026` · `user@champ2026.lan` / `Champ2026`
+```
+admin@champ2026.lan / champ2026
+user@champ2026.lan  / Champ2026
+```
 
-Перед сдачей: **[SUBMIT.md](SUBMIT.md)**  
-Релиз: **[RELEASE_NOTES_v1.7.0.md](RELEASE_NOTES_v1.7.0.md)**
+Laravel локально:
+
+```bash
+cd module_b && composer install && php artisan migrate --seed && php artisan serve
+```
+
+Vue:
+
+```bash
+cd module_v && cp .env.example .env && npm install && npm run dev
+```
 
 ---
 
-## Версии 1.0 → 1.7
+## Документы
 
-| Версия | Суть |
-|--------|------|
-| **1.7.0** | Полировка A (print/dark/adaptive), release notes |
-| 1.6.0 | Docker, SUBMIT, README |
-| 1.5.0 | Vue auth/favorites/purchases |
-| 1.4.0 | Laravel API/admin по ТЗ |
-| 1.3.0 | Wiki, WS, docs |
-| 1.0–1.2 | Каркас + FastAPI |
-
-Полный список: [CHANGELOG.md](CHANGELOG.md)
+| Файл | Назначение |
+|------|------------|
+| [SUBMIT.md](SUBMIT.md) | Чеклист сдачи |
+| [SUBMIT_STATUS.md](SUBMIT_STATUS.md) | Что уже закрыто / что добить |
+| [CHANGELOG.md](CHANGELOG.md) | История версий |
+| [RELEASE_NOTES_v2.0.0.md](RELEASE_NOTES_v2.0.0.md) | Как сделать GitHub Release |
+| [docs/TECHNICAL.md](docs/TECHNICAL.md) | Техдокументация |
 
 ---
 
 ## Важно
 
-На площадке для модуля B — только **Laravel / Django / Yii**.  
-`module_b_fastapi/` не является основным вариантом сдачи.
+На площадке для модуля B разрешены только **Laravel, Django, Yii**.  
+Работы проверяют **на сервере**, нужен Git и осмысленные коммиты.

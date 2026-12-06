@@ -1,12 +1,13 @@
 # Version Information
 
-| Поле | Значение |
-|------|----------|
-| **Version** | `1.7.0` |
+| Field | Value |
+|-------|--------|
+| **Version** | `2.0.0` |
 | **Codename** | Kitchen World |
 | **Release date** | 2026-12-06 |
-| **Status** | Release candidate / submit-ready packaging |
+| **Status** | Competition-ready (2.x) |
 | **Competition** | Профессионалы 2027 — Веб-технологии |
-| **Primary stack** | HTML/CSS + Laravel + Vue 3 |
+| **Primary** | HTML/CSS + Laravel + Vue 3 |
+| **Secondary** | FastAPI (training only) |
 
-Источник: [`/VERSION`](../VERSION).
+Source of truth: [`/VERSION`](../VERSION).
