@@ -2,7 +2,7 @@
 
 Региональный этап **«Профессионалы» 2027** — компетенция **Веб-технологии**.
 
-**Версия:** 1.6.0  
+**Версия:** 1.7.0  
 **Репозиторий:** https://github.com/Nikolaj-Python/professionals-web-technologies-2027
 
 ---
@@ -12,21 +12,19 @@
 ```
 ├── module_a/           # Модуль А — HTML/CSS (без JS)
 ├── module_b/           # Модуль Б — Laravel (сдача)
-├── module_b_fastapi/   # FastAPI (учебный, на свой риск)
+├── module_b_fastapi/   # FastAPI (учебный)
 ├── module_v/           # Модуль В — Vue 3 SPA
-├── docs/               # Техдокументация
-├── wiki/               # Wiki-страницы
+├── docs/
+├── wiki/
 ├── SUBMIT.md           # Чеклист сдачи
 ├── CHANGELOG.md
-├── VERSION
+├── VERSION             # 1.7.0
 └── docker-compose.yml
 ```
 
 ---
 
 ## Быстрый старт
-
-### Docker (Laravel + MySQL + Vue)
 
 ```bash
 docker compose up --build
@@ -38,44 +36,29 @@ docker compose up --build
 | API | http://localhost:8080/recipe-api |
 | Vue | http://localhost:5173 |
 
-FastAPI (опционально): `docker compose --profile fastapi up --build` → :8000
+Учётки: `admin@champ2026.lan` / `champ2026` · `user@champ2026.lan` / `Champ2026`
 
-### Учётки
-
-| Роль | Email | Пароль |
-|------|-------|--------|
-| admin | admin@champ2026.lan | champ2026 |
-| user | user@champ2026.lan | Champ2026 |
+Перед сдачей: **[SUBMIT.md](SUBMIT.md)**  
+Релиз: **[RELEASE_NOTES_v1.7.0.md](RELEASE_NOTES_v1.7.0.md)**
 
 ---
 
-## Модули
-
-| Модуль | Стек | Документация |
-|--------|------|----------------|
-| **A** | HTML5 + CSS3 | `module_a/` |
-| **B** | Laravel + MySQL | [module_b/README.md](module_b/README.md) |
-| **V** | Vue 3 + Pinia | [module_v/README.md](module_v/README.md) |
-
-Перед сдачей: **[SUBMIT.md](SUBMIT.md)** — полный чеклист.
-
----
-
-## Версии
-
-См. [CHANGELOG.md](CHANGELOG.md) и файл [VERSION](VERSION).
+## Версии 1.0 → 1.7
 
 | Версия | Суть |
 |--------|------|
-| 1.6.0 | Docker, SUBMIT, корневой README |
-| 1.5.0 | Vue: auth, favorites, purchases, Client header |
+| **1.7.0** | Полировка A (print/dark/adaptive), release notes |
+| 1.6.0 | Docker, SUBMIT, README |
+| 1.5.0 | Vue auth/favorites/purchases |
 | 1.4.0 | Laravel API/admin по ТЗ |
-| 1.3.0 | Wiki, WS, i18n skeleton |
-| 1.0.0–1.2.0 | Каркас монорепо + FastAPI |
+| 1.3.0 | Wiki, WS, docs |
+| 1.0–1.2 | Каркас + FastAPI |
+
+Полный список: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
 ## Важно
 
-Для модуля B на площадке разрешены только **Laravel, Django, Yii**.  
-Каталог `module_b_fastapi/` — запасной/учебный.
+На площадке для модуля B — только **Laravel / Django / Yii**.  
+`module_b_fastapi/` не является основным вариантом сдачи.
