@@ -10,61 +10,64 @@ use Illuminate\Support\Carbon;
 class WebhookController extends Controller
 {
     /**
-     * POST /webhook
-     * Body: { "purchase_id": "md5hash", "status": "paid" }
-     * purchase_id приходит как MD5 от реального id заказа
+     * POST /recipe-api/webhook
+     * purchase_id приходит как MD5 от реального id заказа.
+     * Валидная карта в платёжке: 123456789 (обрабатывается на стороне pay-страницы).
      */
     public function handle(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'purchase_id' => ['required', 'string'],
-            'status' => ['required', 'string'],
+            'status' => ['required', 'string', 'in:paid,failed'],
         ]);
 
-        $md5Hash = $request->purchase_id;
-        $status = $request->status;
+        $md5 = $data['purchase_id'];
+        $purchase = null;
 
-        // Ищем заказ, у которого md5(id) === пришедшему hash
-        $purchase = Purchase::all()->first(function ($p) use ($md5Hash) {
-            return md5((string) $p->id) === $md5Hash;
-        });
+        foreach (Purchase::query()->whereIn('status', ['pending', 'failed', 'expired'])->cursor() as $p) {
+            if (md5((string) $p->id) === $md5) {
+                $purchase = $p;
+                break;
+            }
+        }
+
+        // Фоллбек: поиск среди всех (на случай повторной оплаты)
+        if (!$purchase) {
+            foreach (Purchase::query()->cursor() as $p) {
+                if (md5((string) $p->id) === $md5) {
+                    $purchase = $p;
+                    break;
+                }
+            }
+        }
 
         if (!$purchase) {
             return response()->json(['message' => 'Purchase not found'], 404);
         }
 
-        // Уже оплачен
         if ($purchase->status === 'paid') {
             return response()->json(['message' => 'Recipe already purchased'], 409);
         }
 
-        // Ошибка оплаты — повторно купить нельзя
         if ($purchase->status === 'failed') {
             return response()->json([
                 'message' => 'You cannot purchase an order if a payment error occurs',
             ], 408);
         }
 
-        // Время вышло
         if ($purchase->expires_at && Carbon::now()->greaterThan($purchase->expires_at)) {
             $purchase->update(['status' => 'expired']);
             return response()->json(['message' => 'Time is left'], 419);
         }
 
-        // Здесь можно проверить карту, но по заданию валидная только 123456789
-        // (проверка карты обычно на стороне платёжки, здесь принимаем status)
-
-        if ($status === 'paid') {
+        if ($data['status'] === 'paid') {
             $purchase->update([
                 'status' => 'paid',
-                'paid_at' => now(),
+                'paid_at' => Carbon::now(),
             ]);
-
-            return response()->json(['message' => 'Success']);
+        } else {
+            $purchase->update(['status' => 'failed']);
         }
-
-        // Любой другой статус считаем ошибкой
-        $purchase->update(['status' => 'failed']);
 
         return response()->json(['message' => 'Success']);
     }

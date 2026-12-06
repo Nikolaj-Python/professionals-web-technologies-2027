@@ -9,27 +9,30 @@ use App\Http\Controllers\Api\WebhookController;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes (prefix: /recipe-api или /api)
+| API Routes — префикс /recipe-api (и дубль /api для удобства)
 |--------------------------------------------------------------------------
 */
 
-// Публичные
-Route::post('/register', [AuthController::class, 'register']);
-Route::post('/auth', [AuthController::class, 'login']);
-Route::post('/webhook', [WebhookController::class, 'handle']);
+$registerApi = function () {
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/auth', [AuthController::class, 'login']);
+    Route::post('/webhook', [WebhookController::class, 'handle']);
 
-// Только авторизованный user
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/recipes', [RecipeController::class, 'index']);
-    Route::get('/recipes/{id}', [RecipeController::class, 'show']);
+    Route::middleware(['auth:sanctum', 'api.user'])->group(function () {
+        Route::get('/recipes', [RecipeController::class, 'index']);
+        Route::get('/recipes/{id}', [RecipeController::class, 'show'])->whereNumber('id');
 
-    Route::post('/favorites', [FavoriteController::class, 'store']);
-    Route::get('/favorites', [FavoriteController::class, 'index']);
-    Route::delete('/favorites/{recipeId}', [FavoriteController::class, 'destroy']);
+        Route::post('/favorites', [FavoriteController::class, 'store']);
+        Route::get('/favorites', [FavoriteController::class, 'index']);
+        Route::delete('/favorites/{recipeId}', [FavoriteController::class, 'destroy'])->whereNumber('recipeId');
 
-    Route::post('/purchase', [PurchaseController::class, 'store']);
-    Route::get('/purchases', [PurchaseController::class, 'index']);
-    Route::get('/purchase/{id}', [PurchaseController::class, 'show']);
-    Route::get('/purchase/{id}/progress', [PurchaseController::class, 'progress']);
-    Route::post('/steps/{stepId}/complete', [PurchaseController::class, 'completeStep']);
-});
+        Route::post('/purchase', [PurchaseController::class, 'store']);
+        Route::get('/purchases', [PurchaseController::class, 'index']);
+        Route::get('/purchase/{id}', [PurchaseController::class, 'show'])->whereNumber('id');
+        Route::get('/purchase/{id}/progress', [PurchaseController::class, 'progress'])->whereNumber('id');
+        Route::post('/steps/{stepId}/complete', [PurchaseController::class, 'completeStep'])->whereNumber('stepId');
+    });
+};
+
+Route::prefix('recipe-api')->group($registerApi);
+Route::prefix('api')->group($registerApi);

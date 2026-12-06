@@ -11,7 +11,8 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
-     * POST /register
+     * POST /recipe-api/register
+     * 201 {"success": true}
      */
     public function register(Request $request)
     {
@@ -25,12 +26,17 @@ class AuthController extends Controller
                 'regex:/[A-Z]/',
                 'regex:/[#\_\-\$]/',
             ],
-            'name' => ['sometimes', 'string', 'max:255'],
+            'name' => ['sometimes', 'nullable', 'string', 'max:255'],
         ], [
-            'password.regex' => 'The password must contain at least one uppercase letter, one lowercase letter and one special character (#, _, -, $)',
+            'email.required' => 'The email field is required',
+            'email.email' => 'The email must be a valid email address',
+            'email.unique' => 'The email has already been taken',
+            'password.required' => 'The password field is required',
+            'password.min' => 'The password must be at least 5 characters',
+            'password.regex' => 'The password must contain lowercase, uppercase and special character (#, _, -, $)',
         ]);
 
-        $user = User::create([
+        User::create([
             'name' => $validated['name'] ?? 'User',
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
@@ -41,28 +47,32 @@ class AuthController extends Controller
     }
 
     /**
-     * POST /auth
+     * POST /recipe-api/auth
+     * 200 {"token": "..."}
+     * Администратору токен не выдаётся.
      */
     public function login(Request $request)
     {
         $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'The email field is required',
+            'password.required' => 'The password field is required',
         ]);
 
         $user = User::where('email', $request->email)->first();
 
-        // Администратору через API токен выдавать нельзя
         if (!$user || $user->role === 'admin' || !Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Invalid credentials'],
             ]);
         }
 
+        // Удаляем старые токены (опционально — один активный)
+        $user->tokens()->delete();
         $token = $user->createToken('api-token')->plainTextToken;
 
-        return response()->json([
-            'token' => $token,
-        ]);
+        return response()->json(['token' => $token]);
     }
 }
