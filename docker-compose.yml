@@ -13,41 +13,41 @@ services:
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
-      retries: 10
+      retries: 15
 
-  # FastAPI (альтернативный бэкенд)
+  laravel:
+    image: webdevops/php-nginx:8.3
+    working_dir: /app
+    ports:
+      - "8080:80"
+    environment:
+      WEB_DOCUMENT_ROOT: /app/public
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: recipes
+      DB_USERNAME: user
+      DB_PASSWORD: password
+      APP_URL: http://localhost:8080
+    volumes:
+      - ./module_b:/app
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # FastAPI — опционально (не для официальной сдачи)
   fastapi:
     build: ./module_b_fastapi
     ports:
       - "8000:8000"
     environment:
       DATABASE_URL: mysql+aiomysql://user:password@mysql:3306/recipes
-      SECRET_KEY: dev-secret-key-change-me
+      SECRET_KEY: dev-secret-key
     depends_on:
       mysql:
         condition: service_healthy
-    volumes:
-      - ./module_b_fastapi:/app
-      - uploads:/app/uploads
+    profiles:
+      - fastapi
 
-  # Laravel (основной безопасный вариант)
-  laravel:
-    image: webdevops/php-nginx:8.3
-    ports:
-      - "8080:80"
-    working_dir: /app
-    environment:
-      WEB_DOCUMENT_ROOT: /app/public
-      DB_HOST: mysql
-      DB_DATABASE: recipes
-      DB_USERNAME: user
-      DB_PASSWORD: password
-    volumes:
-      - ./module_b:/app
-    depends_on:
-      - mysql
-
-  # Vue SPA
   frontend:
     image: node:20-alpine
     working_dir: /app
@@ -55,10 +55,12 @@ services:
       - "5173:5173"
     volumes:
       - ./module_v:/app
-    command: sh -c "npm install && npm run dev -- --host"
     environment:
-      VITE_API_URL: http://localhost:8000
+      VITE_API_URL: http://localhost:8080/recipe-api
+      VITE_CLIENT_LOGIN: nikolaj
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      - laravel
 
 volumes:
   mysql_data:
-  uploads:
