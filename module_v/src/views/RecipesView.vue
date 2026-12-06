@@ -1,86 +1,98 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import api from '../api'
 import RecipeCard from '../components/RecipeCard.vue'
+import { useAuthStore } from '../stores/auth'
+import { useI18n } from 'vue-i18n'
 
-const recipes = ref([])
-const loading = ref(true)
+const { t } = useI18n()
+const auth = useAuthStore()
+const router = useRouter()
+
+const items = ref([])
+const loading = ref(false)
+const error = ref('')
+const page = ref(1)
+const lastPage = ref(1)
 const sort = ref('newest_desc')
+const difficulty = ref('')
 
-const sortOptions = [
-  { value: 'newest_desc', label: 'Сначала новые' },
-  { value: 'newest_asc', label: 'Сначала старые' },
-  { value: 'time_asc', label: 'Время ↑' },
-  { value: 'time_desc', label: 'Время ↓' },
-  { value: 'calories_asc', label: 'Калорийность ↑' },
-  { value: 'calories_desc', label: 'Калорийность ↓' }
-]
-
-async function fetchRecipes() {
+async function load() {
+  if (!auth.isAuthenticated) {
+    error.value = 'Войдите, чтобы видеть рецепты с сервера'
+    items.value = []
+    return
+  }
   loading.value = true
+  error.value = ''
   try {
     const { data } = await api.get('/recipes', {
-      params: { sort: sort.value, per_page: 20 }
+      params: {
+        page: page.value,
+        per_page: 5,
+        sort: sort.value,
+        difficulty: difficulty.value || undefined,
+      },
     })
-    recipes.value = data.data || data
+    items.value = data.data || data
+    lastPage.value = data.last_page || 1
   } catch (e) {
-    console.error(e)
+    error.value = e.response?.data?.message || 'Ошибка загрузки'
   } finally {
     loading.value = false
   }
 }
 
-onMounted(fetchRecipes)
-watch(sort, fetchRecipes)
+onMounted(load)
+watch([page, sort, difficulty], load)
 </script>
 
 <template>
-  <div class="container">
+  <div>
     <div class="toolbar">
-      <h1>Рецепты</h1>
-      <select v-model="sort">
-        <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
-          {{ opt.label }}
-        </option>
-      </select>
+      <h1>{{ t('nav.recipes') }}</h1>
+      <div class="filters">
+        <select v-model="sort">
+          <option value="newest_desc">Сначала новые</option>
+          <option value="newest_asc">Сначала старые</option>
+          <option value="time_asc">Время ↑</option>
+          <option value="time_desc">Время ↓</option>
+        </select>
+        <select v-model="difficulty">
+          <option value="">Сложность</option>
+          <option value="легко">Легко</option>
+          <option value="средне">Средне</option>
+          <option value="сложно">Сложно</option>
+        </select>
+      </div>
     </div>
 
-    <div v-if="loading" class="loading">Загрузка...</div>
-
-    <div v-else class="grid">
-      <RecipeCard
-        v-for="recipe in recipes"
-        :key="recipe.id"
-        :recipe="recipe"
-      />
-    </div>
-
-    <p v-if="!loading && recipes.length === 0" class="empty">
-      Рецептов пока нет
+    <p v-if="!auth.isAuthenticated" class="hint">
+      <router-link to="/login">Войдите</router-link>, чтобы загрузить каталог.
     </p>
+    <p v-if="loading">{{ t('app.loading') }}</p>
+    <p v-if="error" class="error">{{ error }}</p>
+
+    <div class="grid">
+      <RecipeCard v-for="r in items" :key="r.id" :recipe="r" />
+    </div>
+
+    <div v-if="lastPage > 1" class="pager">
+      <button :disabled="page <= 1" @click="page--">←</button>
+      <span>{{ page }} / {{ lastPage }}</span>
+      <button :disabled="page >= lastPage" @click="page++">→</button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-}
-.toolbar select {
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.5rem;
-}
-.loading, .empty {
-  text-align: center;
-  padding: 3rem;
-  color: #666;
-}
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.filters { display: flex; gap: 0.5rem; }
+select { padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid #ccc; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.error { color: #c0392b; }
+.hint { background: #eef6fa; padding: 0.75rem 1rem; border-radius: 8px; }
+.pager { display: flex; gap: 1rem; align-items: center; margin-top: 1.25rem; }
+button { padding: 0.35rem 0.75rem; cursor: pointer; }
 </style>

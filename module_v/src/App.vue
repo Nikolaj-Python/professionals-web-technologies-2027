@@ -1,94 +1,67 @@
 <script setup>
-import { RouterView } from 'vue-router'
+import { useAuthStore } from './stores/auth'
+import { useRouter } from 'vue-router'
 import Notification from './components/Notification.vue'
+import LocaleSwitcher from './components/LocaleSwitcher.vue'
+import { useI18n } from 'vue-i18n'
+
+const auth = useAuthStore()
+const router = useRouter()
+const { t } = useI18n()
+
+function logout() {
+  auth.logout()
+  router.push({ name: 'login' })
+}
 </script>
 
 <template>
   <div class="app">
     <header class="header">
-      <div class="container header__inner">
-        <router-link to="/" class="logo">Кухни мира</router-link>
-
-        <nav class="nav">
-          <router-link to="/">Рецепты</router-link>
-          <router-link to="/constructor">Конструктор</router-link>
-          <router-link to="/my-recipes">Мои рецепты</router-link>
-          <router-link to="/login" v-if="!isAuth">Вход</router-link>
-          <router-link to="/register" v-if="!isAuth">Регистрация</router-link>
-          <button v-if="isAuth" @click="logout" class="btn-logout">Выйти</button>
-        </nav>
-      </div>
+      <router-link to="/" class="logo">{{ t('app.title') }}</router-link>
+      <nav class="nav">
+        <router-link to="/">{{ t('nav.recipes') }}</router-link>
+        <router-link to="/constructor">Конструктор</router-link>
+        <template v-if="auth.isAuthenticated">
+          <router-link to="/favorites">{{ t('nav.favorites') }}</router-link>
+          <router-link to="/purchases">Покупки</router-link>
+          <router-link to="/my-recipes">{{ t('nav.myRecipes') }}</router-link>
+          <router-link to="/recipes/create">+ Рецепт</router-link>
+          <button type="button" class="linkish" @click="logout">{{ t('nav.logout') }}</button>
+        </template>
+        <template v-else>
+          <router-link to="/login">{{ t('nav.login') }}</router-link>
+          <router-link to="/register">{{ t('nav.register') }}</router-link>
+        </template>
+        <LocaleSwitcher />
+      </nav>
     </header>
 
     <main class="main">
-      <RouterView />
+      <router-view />
     </main>
 
     <Notification />
   </div>
 </template>
 
-<script>
-import { computed } from 'vue'
-import { useAuthStore } from './stores/auth'
-import { useRouter } from 'vue-router'
-
-const auth = useAuthStore()
-const router = useRouter()
-
-const isAuth = computed(() => auth.isAuthenticated)
-
-function logout() {
-  auth.logout()
-  router.push('/login')
-}
-</script>
-
 <style scoped>
 .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
   background: #1a5f7a;
   color: #fff;
-  padding: 1rem 0;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
-.header__inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.logo { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.15rem; }
+.nav { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; }
+.nav a { color: #cce5ff; text-decoration: none; font-size: 0.9rem; }
+.nav a.router-link-active { color: #fff; font-weight: 600; }
+.linkish {
+  background: none; border: none; color: #cce5ff; cursor: pointer; font: inherit; padding: 0;
 }
-.logo {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #fff;
-  text-decoration: none;
-}
-.nav {
-  display: flex;
-  gap: 1.25rem;
-  align-items: center;
-}
-.nav a {
-  color: #e0f2fe;
-  text-decoration: none;
-}
-.nav a.router-link-active {
-  color: #fff;
-  font-weight: 600;
-}
-.btn-logout {
-  background: transparent;
-  border: 1px solid #fff;
-  color: #fff;
-  padding: 0.35rem 0.9rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.main {
-  min-height: calc(100vh - 64px);
-  padding: 2rem 0;
-}
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 1rem;
-}
+.main { max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
 </style>
