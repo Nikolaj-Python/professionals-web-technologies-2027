@@ -18,10 +18,12 @@
     .correction-form input,
     .correction-form select,
     .correction-form textarea { width: 100%; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: 8px; }
+    /* Печать: заголовок только на бумаге */
+    .print-only { display: none; }
   </style>
 </head>
 <body>
-  <header class="header">
+  <header class="header no-print">
     <div class="container header__inner">
       <a href="index.html" class="logo" id="logo"><img src="img/logo.png" alt="Открой Оренбуржье"></a>
       <nav class="main-nav" id="main-nav">
@@ -37,22 +39,24 @@
   </header>
 
   <main class="container" style="padding: 2rem 1rem 4rem">
+    <!-- По ТЗ при Ctrl+P: «Добро пожаловать!» + название + ч/б картинка -->
+    <p class="print-only">Добро пожаловать!</p>
+
     <article class="landmark-hero">
-      <h1>Гора Верблюд</h1>
-      <div class="landmark-meta">
+      <h1 class="landmark-title">Гора Верблюд</h1>
+      <div class="landmark-meta no-print">
         <span>Категория: Природный объект</span>
         <span>Автор: Иван Петров</span>
         <span>★★★★☆ 128 оценок</span>
       </div>
       <img src="img/landmark-1.jpg" alt="Гора Верблюд">
-      <div style="margin-top:1.5rem; max-width:720px">
+      <div class="no-print" style="margin-top:1.5rem; max-width:720px">
         <p>Гора Верблюд — уникальная природная скала в Оренбургской области, формой напоминающая лежащего верблюда. Это одно из самых посещаемых и фотогеничных мест региона. Высота скалы составляет около 40 метров.</p>
         <p style="margin-top:1rem">Место популярно среди туристов и краеведов. С вершины открывается живописный вид на окрестности. Рекомендуется посещать в светлое время суток.</p>
       </div>
     </article>
 
-    <!-- Комментарии (минимум 3) -->
-    <section class="comments">
+    <section class="comments no-print">
       <h2>Комментарии</h2>
       <div class="comment">
         <div class="comment__meta">12.11.2026 · Анна Смирнова</div>
@@ -68,8 +72,7 @@
       </div>
     </section>
 
-    <!-- Форма «Предложить исправление» (id: correction-form) -->
-    <section class="correction-form" id="correction-form">
+    <section class="correction-form no-print" id="correction-form">
       <h2>Предложить исправление</h2>
       <form action="#" method="post">
         <div class="form-group">
@@ -108,7 +111,7 @@
     </section>
   </main>
 
-  <footer class="footer" id="footer">
+  <footer class="footer no-print" id="footer">
     <div class="container footer__inner">
       <div class="footer__contacts">
         <p>Телефон: <a href="tel:+78007654321">8-800-765-43-21</a></p>
