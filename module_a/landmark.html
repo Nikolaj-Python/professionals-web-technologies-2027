@@ -18,7 +18,7 @@
     .correction-form input,
     .correction-form select,
     .correction-form textarea { width: 100%; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: 8px; }
-    /* Печать: заголовок только на бумаге */
+    /* Экран: скрыто. Печать: видно (см. @media print в style.css) */
     .print-only { display: none; }
   </style>
 </head>
@@ -39,7 +39,13 @@
   </header>
 
   <main class="container" style="padding: 2rem 1rem 4rem">
-    <!-- По ТЗ при Ctrl+P: «Добро пожаловать!» + название + ч/б картинка -->
+    <!--
+      Печать (Ctrl+P) по ТЗ:
+      - заголовок «Добро пожаловать!»
+      - название достопримечательности
+      - картинка в ч/б
+      - без шапки, подвала, комментариев, формы
+    -->
     <p class="print-only">Добро пожаловать!</p>
 
     <article class="landmark-hero">
@@ -49,7 +55,7 @@
         <span>Автор: Иван Петров</span>
         <span>★★★★☆ 128 оценок</span>
       </div>
-      <img src="img/landmark-1.jpg" alt="Гора Верблюд">
+      <img src="img/landmark-1.jpg" alt="Гора Верблюд" class="landmark-print-image">
       <div class="no-print" style="margin-top:1.5rem; max-width:720px">
         <p>Гора Верблюд — уникальная природная скала в Оренбургской области, формой напоминающая лежащего верблюда. Это одно из самых посещаемых и фотогеничных мест региона. Высота скалы составляет около 40 метров.</p>
         <p style="margin-top:1rem">Место популярно среди туристов и краеведов. С вершины открывается живописный вид на окрестности. Рекомендуется посещать в светлое время суток.</p>
