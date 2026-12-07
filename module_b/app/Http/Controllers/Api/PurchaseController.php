@@ -9,216 +9,158 @@ use App\Models\Step;
 use App\Models\StepCompletion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class PurchaseController extends Controller
 {
+    /** POST /recipe-api/purchase  body: {"recipe_id": 1} */
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'recipe_id' => ['required', 'integer', 'exists:recipes,id'],
         ]);
 
-        $recipe = Recipe::whereNull('deleted_at')->find($request->recipe_id);
-
+        $recipe = Recipe::whereNull('deleted_at')->find($data['recipe_id']);
         if (!$recipe) {
             return response()->json(['message' => 'Recipe not found'], 404);
         }
 
-        if ((float) $recipe->price <= 0) {
-            return response()->json(['message' => 'This recipe is free'], 400);
-        }
-
-        $user = $request->user();
-
-        $already = Purchase::where('user_id', $user->id)
+        // Уже куплено
+        $exists = Purchase::where('user_id', $request->user()->id)
             ->where('recipe_id', $recipe->id)
             ->where('status', 'paid')
             ->exists();
-
-        if ($already) {
+        if ($exists) {
             return response()->json(['message' => 'Recipe already purchased'], 409);
         }
 
+        // Бесплатный — сразу paid
+        if ((float) $recipe->price <= 0) {
+            $purchase = Purchase::create([
+                'user_id' => $request->user()->id,
+                'recipe_id' => $recipe->id,
+                'total_amount' => 0,
+                'status' => 'paid',
+                'paid_at' => Carbon::now(),
+                'expires_at' => null,
+            ]);
+
+            return response()->json([
+                'purchase_id' => $purchase->id,
+                'status' => 'paid',
+                'payment_link' => null,
+            ], 201);
+        }
+
         $purchase = Purchase::create([
-            'user_id' => $user->id,
+            'user_id' => $request->user()->id,
             'recipe_id' => $recipe->id,
             'total_amount' => $recipe->price,
             'status' => 'pending',
-            'expires_at' => Carbon::now()->addMinute(),
+            'expires_at' => Carbon::now()->addMinute(), // 1 минута по ТЗ
         ]);
 
-        $webhookUrl = url('/api/webhook');
-        $paymentLink = url("/public/pay?order_id={$purchase->id}&url=" . urlencode($webhookUrl));
+        $payUrl = url('/pay/'.$purchase->id.'?token='.md5((string) $purchase->id));
 
         return response()->json([
             'purchase_id' => $purchase->id,
-            'status' => $purchase->status,
-            'payment_link' => $paymentLink,
-            'expires_at' => $purchase->expires_at->toISOString(),
+            'status' => 'pending',
+            'payment_link' => $payUrl,
         ], 201);
     }
 
     public function index(Request $request)
     {
-        $purchases = Purchase::with(['recipe.images'])
+        $items = Purchase::with('recipe')
             ->where('user_id', $request->user()->id)
-            ->latest()
+            ->orderByDesc('created_at')
             ->get()
-            ->map(function ($p) {
-                $default = $p->recipe?->defaultImage();
+            ->map(fn (Purchase $p) => [
+                'id' => $p->id,
+                'status' => $p->status,
+                'total_amount' => (float) $p->total_amount,
+                'recipe' => $p->recipe ? [
+                    'id' => $p->recipe->id,
+                    'title' => $p->recipe->title,
+                ] : null,
+                'payment_link' => $p->status === 'pending'
+                    ? url('/pay/'.$p->id.'?token='.md5((string) $p->id))
+                    : null,
+                'created_at' => $p->created_at?->toISOString(),
+            ]);
 
-                return [
-                    'id' => $p->id,
-                    'recipe' => [
-                        'id' => $p->recipe->id,
-                        'title' => $p->recipe->title,
-                        'price' => $p->recipe->price,
-                        'default_image' => $default?->thumbnail ?? $default?->path,
-                    ],
-                    'total_amount' => $p->total_amount,
-                    'status' => $p->status,
-                    'paid_at' => $p->paid_at,
-                    'expires_at' => $p->expires_at,
-                    'created_at' => $p->created_at,
-                ];
-            });
-
-        return response()->json($purchases);
+        return response()->json($items);
     }
 
     public function show(Request $request, int $id)
     {
-        $purchase = Purchase::with(['recipe.steps', 'recipe.images'])
-            ->where('user_id', $request->user()->id)
-            ->find($id);
-
-        if (!$purchase) {
+        $p = Purchase::with('recipe')->where('user_id', $request->user()->id)->find($id);
+        if (!$p) {
             return response()->json(['message' => 'Purchase not found'], 404);
         }
 
-        $completedIds = StepCompletion::where('purchase_id', $purchase->id)
-            ->where('user_id', $request->user()->id)
-            ->pluck('step_id')
-            ->toArray();
-
-        $recipe = $purchase->recipe;
-
         return response()->json([
-            'id' => $purchase->id,
-            'recipe' => [
-                'id' => $recipe->id,
-                'title' => $recipe->title,
-                'description' => $recipe->description,
-                'price' => $recipe->price,
-                'difficulty' => $recipe->difficulty,
-                'cooking_time' => $recipe->cooking_time,
-                'formatted_time' => $recipe->formatted_time,
-                'steps' => $recipe->steps->map(function ($step) use ($completedIds) {
-                    $completed = in_array($step->id, $completedIds);
-                    return [
-                        'id' => $step->id,
-                        'title' => $step->title,
-                        'description' => $step->description,
-                        'order' => $step->order,
-                        'is_completed' => $completed,
-                        'completed_at' => $completed
-                            ? StepCompletion::where('step_id', $step->id)->value('completed_at')
-                            : null,
-                    ];
-                }),
-            ],
-            'status' => $purchase->status,
-            'paid_at' => $purchase->paid_at,
-            'created_at' => $purchase->created_at,
+            'id' => $p->id,
+            'status' => $p->status,
+            'total_amount' => (float) $p->total_amount,
+            'recipe' => $p->recipe,
+            'expires_at' => $p->expires_at?->toISOString(),
+            'paid_at' => $p->paid_at?->toISOString(),
         ]);
     }
 
     public function progress(Request $request, int $id)
     {
-        $purchase = Purchase::with('recipe.steps')
-            ->where('user_id', $request->user()->id)
-            ->find($id);
-
-        if (!$purchase) {
-            return response()->json(['message' => 'Purchase not found'], 404);
+        $p = Purchase::where('user_id', $request->user()->id)->find($id);
+        if (!$p || $p->status !== 'paid') {
+            return response()->json(['message' => 'Forbidden for you'], 403);
         }
 
-        $steps = $purchase->recipe->steps;
-        $completions = StepCompletion::where('purchase_id', $purchase->id)
-            ->where('user_id', $request->user()->id)
-            ->get()
-            ->keyBy('step_id');
+        $total = Step::where('recipe_id', $p->recipe_id)->count();
+        $completed = StepCompletion::where('user_id', $request->user()->id)
+            ->where('recipe_id', $p->recipe_id)
+            ->where('completed', true)
+            ->count();
 
         return response()->json([
-            'purchase_id' => $purchase->id,
-            'recipe_id' => $purchase->recipe_id,
-            'recipe_title' => $purchase->recipe->title,
-            'total_steps' => $steps->count(),
-            'completed_steps' => $completions->count(),
-            'steps' => $steps->map(function ($s) use ($completions) {
-                $comp = $completions->get($s->id);
-                return [
-                    'id' => $s->id,
-                    'title' => $s->title,
-                    'order' => $s->order,
-                    'completed' => (bool) $comp,
-                    'completed_at' => $comp?->completed_at,
-                ];
-            }),
+            'purchase_id' => $p->id,
+            'recipe_id' => $p->recipe_id,
+            'total_steps' => $total,
+            'completed_steps' => $completed,
         ]);
     }
 
     public function completeStep(Request $request, int $stepId)
     {
-        $request->validate([
+        $data = $request->validate([
             'recipe_id' => ['required', 'integer'],
             'completed' => ['required', 'boolean'],
         ]);
 
-        $user = $request->user();
-
-        $purchase = Purchase::where('user_id', $user->id)
-            ->where('recipe_id', $request->recipe_id)
-            ->where('status', 'paid')
-            ->first();
-
-        if (!$purchase) {
-            return response()->json(['message' => 'Forbidden for you'], 403);
-        }
-
-        $step = Step::where('id', $stepId)
-            ->where('recipe_id', $request->recipe_id)
-            ->first();
-
+        $step = Step::where('id', $stepId)->where('recipe_id', $data['recipe_id'])->first();
         if (!$step) {
             return response()->json(['message' => 'Step not found'], 404);
         }
 
-        if ($request->boolean('completed')) {
-            StepCompletion::updateOrCreate(
-                [
-                    'user_id' => $user->id,
-                    'step_id' => $step->id,
-                    'purchase_id' => $purchase->id,
-                ],
-                ['completed_at' => now()]
-            );
-        } else {
-            StepCompletion::where('user_id', $user->id)
-                ->where('step_id', $step->id)
-                ->where('purchase_id', $purchase->id)
-                ->delete();
+        $paid = Purchase::where('user_id', $request->user()->id)
+            ->where('recipe_id', $data['recipe_id'])
+            ->where('status', 'paid')
+            ->exists();
+
+        $recipe = Recipe::find($data['recipe_id']);
+        if (!$paid && $recipe && (float) $recipe->price > 0) {
+            return response()->json(['message' => 'Forbidden for you'], 403);
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Step marked as completed',
-            'step' => [
-                'id' => $step->id,
-                'title' => $step->title,
-                'completed' => $request->boolean('completed'),
-                'completed_at' => $request->boolean('completed') ? now()->toISOString() : null,
+        StepCompletion::updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'recipe_id' => $data['recipe_id'],
+                'step_id' => $stepId,
             ],
-        ]);
+            ['completed' => $data['completed']]
+        );
+
+        return response()->json(['success' => true]);
     }
 }

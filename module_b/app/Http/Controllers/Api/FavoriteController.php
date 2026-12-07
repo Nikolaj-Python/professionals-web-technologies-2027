@@ -9,92 +9,55 @@ use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
-    /**
-     * POST /favorites
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'recipe_id' => ['required', 'integer', 'exists:recipes,id'],
-        ]);
-
-        $user = $request->user();
-        $recipeId = $request->recipe_id;
-
-        $recipe = Recipe::whereNull('deleted_at')->find($recipeId);
-
-        if (!$recipe) {
-            return response()->json(['message' => 'Recipe not found'], 404);
-        }
-
-        $exists = Favorite::where('user_id', $user->id)
-            ->where('recipe_id', $recipeId)
-            ->exists();
-
-        if ($exists) {
-            return response()->json(['message' => 'Recipe already in favorites'], 409);
-        }
-
-        Favorite::create([
-            'user_id' => $user->id,
-            'recipe_id' => $recipeId,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Recipe added to favorites',
-        ], 201);
-    }
-
-    /**
-     * GET /favorites
-     */
     public function index(Request $request)
     {
-        $favorites = Favorite::with(['recipe.images', 'recipe.category'])
-            ->where('user_id', $request->user()->id)
-            ->latest()
+        $ids = Favorite::where('user_id', $request->user()->id)->pluck('recipe_id');
+        $recipes = Recipe::with(['category', 'images'])
+            ->whereIn('id', $ids)
+            ->whereNull('deleted_at')
             ->get()
-            ->map(function ($fav) {
-                $recipe = $fav->recipe;
-                if (!$recipe) return null;
-
+            ->map(function (Recipe $recipe) {
                 $default = $recipe->defaultImage();
-
                 return [
                     'id' => $recipe->id,
                     'title' => $recipe->title,
                     'description' => $recipe->description,
                     'cooking_time' => $recipe->cooking_time,
                     'difficulty' => $recipe->difficulty,
-                    'price' => $recipe->price,
-                    'default_image' => $default?->thumbnail ?? $default?->path,
+                    'price' => (float) $recipe->price,
                     'formatted_time' => $recipe->formatted_time,
-                    'favorited_at' => $fav->created_at,
+                    'default_image' => $default?->thumbnail ?? $default?->path,
                 ];
-            })
-            ->filter()
-            ->values();
+            });
 
-        return response()->json($favorites);
+        return response()->json($recipes);
     }
 
-    /**
-     * DELETE /favorites/{recipeId}
-     */
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'recipe_id' => ['required', 'integer', 'exists:recipes,id'],
+        ]);
+
+        $recipe = Recipe::whereNull('deleted_at')->find($data['recipe_id']);
+        if (!$recipe) {
+            return response()->json(['message' => 'Recipe not found'], 404);
+        }
+
+        Favorite::firstOrCreate([
+            'user_id' => $request->user()->id,
+            'recipe_id' => $recipe->id,
+        ]);
+
+        return response()->json(['success' => true], 201);
+    }
+
     public function destroy(Request $request, int $recipeId)
     {
-        $deleted = Favorite::where('user_id', $request->user()->id)
+        Favorite::where('user_id', $request->user()->id)
             ->where('recipe_id', $recipeId)
             ->delete();
 
-        if (!$deleted) {
-            return response()->json(['message' => 'Favorite not found'], 404);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Recipe removed from favorites',
-        ]);
+        return response()->json(['success' => true]);
     }
 }
